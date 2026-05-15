@@ -72,7 +72,7 @@ listbinCommand =
     { commandName = "list-bin"
     , commandSynopsis = "List the path to a single executable."
     , commandUsage = \pname ->
-        "Usage: " ++ pname ++ " list-bin [FLAGS] TARGET\n"
+        "Usage: " ++ pname ++ " list-bin [FLAGS] [TARGET]\n"
     , commandDescription = Just $ \_ ->
         wrapText
           "List the path to a build product."
@@ -87,14 +87,16 @@ listbinCommand =
 
 listbinAction :: NixStyleFlags () -> [String] -> GlobalFlags -> IO ()
 listbinAction flags args globalFlags = do
-  -- fail early if multiple target selectors specified
-  target <- case args of
-    [] -> dieWithException verbosity NoTargetProvided
-    [x] -> return x
+  -- Accept either zero or one target selectors. When zero are provided,
+  -- the default target selection logic picks the single obvious executable.
+  -- See https://github.com/haskell/cabal/issues/9714
+  targetStrs <- case args of
+    [] -> return []
+    [x] -> return [x]
     _ -> dieWithException verbosity OneTargetRequired
 
   -- configure and elaborate target selectors
-  withContextAndSelectors verbosity RejectNoTargets (Just ExeKind) flags [target] globalFlags OtherCommand $ \targetCtx ctx targetSelectors -> do
+  withContextAndSelectors verbosity RejectNoTargets (Just ExeKind) flags targetStrs globalFlags OtherCommand $ \targetCtx ctx targetSelectors -> do
     baseCtx <- case targetCtx of
       ProjectContext -> return ctx
       GlobalContext -> return ctx
