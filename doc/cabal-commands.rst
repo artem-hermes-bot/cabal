@@ -354,12 +354,21 @@ Initialization and download
 cabal init
 ^^^^^^^^^^
 
-``cabal init [FLAGS]`` initialises a Cabal package, picking
-reasonable defaults. Run it in your project folder.
+``cabal init [FLAGS]`` initialises a Cabal package, by default prompting the user for inputs, or choosing
+  sensible defaults to create a minimal project if specified. Run it in your project folder.
 
 .. option:: -i, --interactive
 
-    Enable interactive mode.
+    Enable interactive mode. This will prompt the user for inputs to help create the a minimal project.
+
+.. option:: -n, --non-interactive
+
+    Enable non-interactive mode. This will attempt to infer project details from a user configuration
+    or from basic environment variables, such as $PATH.
+
+.. option:: --simple
+
+    Create a simple, minimal project of a user-defined project type with sensible defaults.
 
 .. option:: -m, --minimal
 
@@ -1212,8 +1221,9 @@ When ``TARGET`` is one of the following:
 - Empty target: Same as package target, implicitly using the package from the current
   working directory.
 
-Except in the case of the empty target, the strings after it will be
-passed to the executable as arguments.
+With a non-empty target, the strings after it are passed to the
+executable as arguments.  With an empty target you must use ``--`` to
+separate executable arguments from cabal flags.
 
 If one of the arguments starts with ``-`` it will be interpreted as
 a cabal flag, so if you need to pass flags to the executable you
@@ -1222,6 +1232,10 @@ have to separate them with ``--``.
 ::
 
     $ cabal run target -- -a -bcd --argument
+    $ cabal run -- +RTS -s -RTS
+
+The second form (empty target with ``--``) runs the single executable
+in the current package and passes the RTS options to it.
 
 ``run`` supports running script files that use a certain format.
 Scripts look like:
